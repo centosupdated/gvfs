@@ -1,7 +1,7 @@
 Summary: Backends for the gio framework in GLib
 Name: gvfs
-Version: 1.16.3
-Release: 3%{?dist}
+Version: 1.16.4
+Release: 7%{?dist}
 License: GPLv3 and LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
@@ -39,8 +39,17 @@ BuildRequires: libtool
 # http://bugzilla.gnome.org/show_bug.cgi?id=567235
 Patch0: gvfs-archive-integration.patch
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=702577
-Patch1: 0001-afc-Update-to-libimobiledevice-new-api.patch
+# Mtp reading support from upstream
+# https://bugzilla.redhat.com/show_bug.cgi?id=1031584
+Patch1: gvfs-1.16.1-MTP-Refactor-read-path-in-preparation-for-supporting.patch
+Patch2: gvfs-1.16.1-WIP-Use-android-extensions-to-support-in-place-read-.patch
+
+# Upstream patch to fix mtp crashes during unmount
+# https://bugzilla.gnome.org/show_bug.cgi?id=715119
+Patch3: gvfs-1.19.3-MTP-Fail-fast-if-in-the-middle-of-an-unmount.patch
+Patch5: gvfs-1.16.5-MTP-Fix-compilation-warning.patch
+
+Patch4: gvfs-1.16.4_translation_updates.patch
 
 Obsoletes: gnome-mount <= 0.8
 Obsoletes: gnome-mount-nautilus-properties <= 0.8
@@ -89,7 +98,7 @@ shares (SMB) to applications using gvfs.
 Summary: Archiving support for gvfs
 Group: System Environment/Libraries
 Requires: %{name}%{?_isa} = %{version}-%{release}
-BuildRequires: libarchive-devel >= libarchive-2.7.1-1
+BuildRequires: libarchive-devel >= 2.7.1-1
 
 %description archive
 This package provides support for accessing files inside Zip and Tar archives,
@@ -163,7 +172,11 @@ file services.
 %prep
 %setup -q
 %patch0 -p1 -b .archive-integration
-%patch1 -p1 -b .libimobiledevice
+%patch1 -p1 -b .mtp-reading-support-preparation
+%patch2 -p1 -b .mtp-reading-support
+%patch3 -p1 -b .fix-mtp-crashes
+%patch4 -p2 -b .translation-updates
+%patch5 -p1 -b .fix-mtp-warning
 
 %build
 # Needed for gvfs-0.2.1-archive-integration.patch
@@ -360,6 +373,31 @@ update-desktop-database >&/dev/null || :
 %{_datadir}/gvfs/remote-volume-monitors/goa.monitor
 
 %changelog
+* Mon Feb 24 2014 Matthias Clasen <mclasen@redhat.com> - 1.16.4-7
+- Rebuild against newer libcdio
+Resolves: #1069206
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.16.4-6
+- Mass rebuild 2014-01-24
+
+* Thu Jan 9 2014 Ondrej Holy <oholy@redhat.com> - 1.16.4-5
+- Fix mtp crashes (#1042899)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.16.4-4
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Ondrej Holy <oholy@redhat.com> - 1.16.4-3
+- Translation updates (#1030357)
+
+* Fri Dec 6 2013 Ondrej Holy <oholy@redhat.com> - 1.16.4-2
+- Fix mtp crashes during unmount (#1031578)
+
+* Fri Dec 6 2013 Ondrej Holy <oholy@redhat.com> - 1.16.4-1
+- Update to 1.16.4 (#1038744)
+
+* Fri Nov 22 2013 Ondrej Holy <oholy@redhat.com> 1.16.3-4
+- MTP reading support (#1031584)
+
 * Fri Oct 11 2013 Ondrej Holy <oholy@redhat.com> 1.16.3-3
 - Drop obexftp subpackage due to serious problems (#1020348)
 
