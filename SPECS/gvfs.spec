@@ -1,7 +1,7 @@
 Summary: Backends for the gio framework in GLib
 Name: gvfs
 Version: 1.16.4
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: GPLv3 and LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
@@ -50,6 +50,10 @@ Patch3: gvfs-1.19.3-MTP-Fail-fast-if-in-the-middle-of-an-unmount.patch
 Patch5: gvfs-1.16.5-MTP-Fix-compilation-warning.patch
 
 Patch4: gvfs-1.16.4_translation_updates.patch
+
+# Bug 1163743 - gvfsd-metadata causes high cpu and disk usage
+# https://bugzilla.redhat.com/show_bug.cgi?id=1163743
+Patch6: gvfs-1.21.92-metatree-avoid-endless-looping-when-the-entry-is-too.patch
 
 Obsoletes: gnome-mount <= 0.8
 Obsoletes: gnome-mount-nautilus-properties <= 0.8
@@ -177,6 +181,7 @@ file services.
 %patch3 -p1 -b .fix-mtp-crashes
 %patch4 -p2 -b .translation-updates
 %patch5 -p1 -b .fix-mtp-warning
+%patch6 -p1 -b .avoid-metadata-looping
 
 %build
 # Needed for gvfs-0.2.1-archive-integration.patch
@@ -373,6 +378,10 @@ update-desktop-database >&/dev/null || :
 %{_datadir}/gvfs/remote-volume-monitors/goa.monitor
 
 %changelog
+
+* Tue Jan 6 2015 Ondrej Holy <oholy@redhat.com> - 1.16.4-8
+- Avoid endless looping when the metatree entry is too large (#1163743)
+
 * Mon Feb 24 2014 Matthias Clasen <mclasen@redhat.com> - 1.16.4-7
 - Rebuild against newer libcdio
 Resolves: #1069206
