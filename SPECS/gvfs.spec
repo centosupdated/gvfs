@@ -1,22 +1,24 @@
+%global glib2_version 2.37.0
+
 Summary: Backends for the gio framework in GLib
 Name: gvfs
-Version: 1.16.4
-Release: 8%{?dist}
-License: GPLv3 and LGPLv2+
+Version: 1.22.4
+Release: 6%{?dist}
+License: GPLv3 and LGPLv2+ and BSD and MPLv1.1
 Group: System Environment/Libraries
 URL: http://www.gtk.org
 
-Source: http://download.gnome.org/sources/gvfs/1.16/gvfs-%{version}.tar.xz
+Source: http://download.gnome.org/sources/gvfs/1.22/gvfs-%{version}.tar.xz
 BuildRequires: pkgconfig
-BuildRequires: glib2-devel >= 2.33.12
+BuildRequires: glib2-devel >= %{glib2_version}
 # for post-install update-gio-modules and overall functionality
-Requires: glib2 >= 2.33.12
+Requires: glib2%{?_isa} >= %{glib2_version}
 BuildRequires: dbus-glib-devel
 BuildRequires: /usr/bin/ssh
 BuildRequires: libcdio-paranoia-devel
 BuildRequires: libgudev1-devel
 BuildRequires: libsoup-devel >= 2.34.0
-BuildRequires: avahi-glib-devel >= 0.6
+BuildRequires: pkgconfig(avahi-client) pkgconfig(avahi-glib)
 BuildRequires: libsecret-devel
 BuildRequires: intltool
 BuildRequires: gettext-devel
@@ -39,21 +41,20 @@ BuildRequires: libtool
 # http://bugzilla.gnome.org/show_bug.cgi?id=567235
 Patch0: gvfs-archive-integration.patch
 
-# Mtp reading support from upstream
-# https://bugzilla.redhat.com/show_bug.cgi?id=1031584
-Patch1: gvfs-1.16.1-MTP-Refactor-read-path-in-preparation-for-supporting.patch
-Patch2: gvfs-1.16.1-WIP-Use-android-extensions-to-support-in-place-read-.patch
+# http://bugzilla.gnome.org/show_bug.cgi?id=1174716
+Patch1: gvfs-1.22.5-Translation-updates.patch
+Patch2: gvfs-translations-3.14.patch
 
-# Upstream patch to fix mtp crashes during unmount
-# https://bugzilla.gnome.org/show_bug.cgi?id=715119
-Patch3: gvfs-1.19.3-MTP-Fail-fast-if-in-the-middle-of-an-unmount.patch
-Patch5: gvfs-1.16.5-MTP-Fix-compilation-warning.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1229178
+Patch3: gvfs-1.22.5-gvfs-open-add-hack-to-close-up-dbus-daemon-race.patch
+Patch4: gvfs-1.22.5-gvfs-open-Do-not-use-g_steal_pointer.patch
 
-Patch4: gvfs-1.16.4_translation_updates.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1230974
+Patch5: gvfs-1.25.4-udisks2-Handle-libsecret-error-properly.patch
 
-# Bug 1163743 - gvfsd-metadata causes high cpu and disk usage
-# https://bugzilla.redhat.com/show_bug.cgi?id=1163743
-Patch6: gvfs-1.21.92-metatree-avoid-endless-looping-when-the-entry-is-too.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1221695
+Patch6: gvfs-1.22.5-proxy-volume-monitor-Guard-access-to-the-internal-ca.patch
+Patch7: gvfs-1.22.5-proxy-volume-monitor-Properly-handle-failure-to-crea.patch
 
 Obsoletes: gnome-mount <= 0.8
 Obsoletes: gnome-mount-nautilus-properties <= 0.8
@@ -176,14 +177,14 @@ file services.
 %prep
 %setup -q
 %patch0 -p1 -b .archive-integration
-%patch1 -p1 -b .mtp-reading-support-preparation
-%patch2 -p1 -b .mtp-reading-support
-%patch3 -p1 -b .fix-mtp-crashes
-%patch4 -p2 -b .translation-updates
-%patch5 -p1 -b .fix-mtp-warning
-%patch6 -p1 -b .avoid-metadata-looping
+%patch1 -p1 -b .translation-updates
+%patch2 -p1 -b .translation-updates2
+%patch3 -p1 -b .gvfs-open-fix-dbus
+%patch4 -p1 -b .gvfs-open-fix-build
+%patch5 -p1 -b .handle-libsecret-errors
+%patch6 -p1 -b .proxy-volume-monitor-guard-caches
+%patch7 -p1 -b .proxy-volume-monitor-properly-handle-failure
 
-%build
 # Needed for gvfs-0.2.1-archive-integration.patch
 libtoolize --force  || :
 aclocal  || :
@@ -191,6 +192,7 @@ autoheader  || :
 automake  || :
 autoconf  || :
 
+%build
 %configure \
         --disable-hal \
         --disable-gdu \
@@ -202,7 +204,7 @@ make %{?_smp_mflags} V=1
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 
-rm $RPM_BUILD_ROOT%{_libdir}/*.la
+rm $RPM_BUILD_ROOT%{_libdir}/gvfs/*.la
 rm $RPM_BUILD_ROOT%{_libdir}/gio/modules/*.la
 
 # trashlib is GPLv3, include the license
@@ -275,8 +277,9 @@ update-desktop-database >&/dev/null || :
 %{_datadir}/glib-2.0/schemas/*.xml
 %dir %{_datadir}/bash-completion
 %dir %{_datadir}/bash-completion/completions
-%{_datadir}/bash-completion/completions/gvfs
-%{_libdir}/libgvfscommon.so.*
+%{_datadir}/bash-completion/completions/gvfs*
+%{_libdir}/gvfs/libgvfscommon.so
+%{_libdir}/gvfs/libgvfsdaemon.so
 %{_libdir}/gio/modules/libgioremote-volume-monitor.so
 %{_libdir}/gio/modules/libgvfsdbus.so
 %{_libexecdir}/gvfsd
@@ -323,7 +326,6 @@ update-desktop-database >&/dev/null || :
 %dir %{_includedir}/gvfs-client/gvfs
 %{_includedir}/gvfs-client/gvfs/gvfsurimapper.h
 %{_includedir}/gvfs-client/gvfs/gvfsuriutils.h
-%{_libdir}/libgvfscommon.so
 
 
 %files fuse
@@ -378,6 +380,35 @@ update-desktop-database >&/dev/null || :
 %{_datadir}/gvfs/remote-volume-monitors/goa.monitor
 
 %changelog
+
+* Fri Oct 16 2015 Debarshi Ray <rishi@fedoraproject.org> - 1.22.4-6
+- Properly handle failure to create a remote proxy
+- Resolves: #1221695
+
+* Wed Sep 30 2015 Debarshi Ray <rishi@fedoraproject.org> - 1.22.4-5
+- Guard access to the internal caches of the proxy volume monitor
+- Resolves: #1221695
+
+* Tue Aug 4 2015 Ondrej Holy <oholy@redhat.com> - 1.22.4-4
+- Handle libsecret errors
+- Resolves: #1230974
+
+* Fri Jun 12 2015 Ondrej Holy <oholy@redhat.com> - 1.22.4-3
+- Fix gvfs-open issues
+- Resolves: #1229178
+
+* Fri May 15 2015 Ondrej Holy <oholy@redhat.com> - 1.22.4-2
+- Add translation updates from translation team
+- Resolves: #1174716
+
+* Tue May 5 2015 Ondrej Holy <oholy@redhat.com> - 1.22.4-1
+- Update to 1.22.4
+- Remove obsolete upstream patches
+- Add translations updates from upstream
+- Resolves: #1174716
+
+* Thu Apr 23 2015 Ondrej Holy <oholy@redhat.com> - 1.16.4-9
+- Add missing man page (#948924)
 
 * Tue Jan 6 2015 Ondrej Holy <oholy@redhat.com> - 1.16.4-8
 - Avoid endless looping when the metatree entry is too large (#1163743)
