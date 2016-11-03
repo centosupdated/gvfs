@@ -3,7 +3,7 @@
 Summary: Backends for the gio framework in GLib
 Name: gvfs
 Version: 1.22.4
-Release: 6%{?dist}
+Release: 8%{?dist}
 License: GPLv3 and LGPLv2+ and BSD and MPLv1.1
 Group: System Environment/Libraries
 URL: http://www.gtk.org
@@ -55,6 +55,10 @@ Patch5: gvfs-1.25.4-udisks2-Handle-libsecret-error-properly.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1221695
 Patch6: gvfs-1.22.5-proxy-volume-monitor-Guard-access-to-the-internal-ca.patch
 Patch7: gvfs-1.22.5-proxy-volume-monitor-Properly-handle-failure-to-crea.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1304254
+Patch8: gvfs-1.22.4-EL7.3_translations.patch
+Patch9: gvfs-1.22.4-EL7.3_translations_for_ko.patch
 
 Obsoletes: gnome-mount <= 0.8
 Obsoletes: gnome-mount-nautilus-properties <= 0.8
@@ -184,6 +188,8 @@ file services.
 %patch5 -p1 -b .handle-libsecret-errors
 %patch6 -p1 -b .proxy-volume-monitor-guard-caches
 %patch7 -p1 -b .proxy-volume-monitor-properly-handle-failure
+%patch8 -p1 -b .translations
+%patch9 -p1 -b .translations-for-ko
 
 # Needed for gvfs-0.2.1-archive-integration.patch
 libtoolize --force  || :
@@ -380,6 +386,13 @@ update-desktop-database >&/dev/null || :
 %{_datadir}/gvfs/remote-volume-monitors/goa.monitor
 
 %changelog
+* Mon Jun 27 2016 Ondrej Holy <oholy@redhat.com> - 1.22.4-8
+- Update translations
+- Resolves: #1304254
+
+* Tue Apr  5 2016 Matthias Clasen <mclasen@redhat.com> - 1.22.4-7
+- Update translations
+- Resolves: #1304254
 
 * Fri Oct 16 2015 Debarshi Ray <rishi@fedoraproject.org> - 1.22.4-6
 - Properly handle failure to create a remote proxy
