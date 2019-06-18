@@ -24,12 +24,15 @@
 
 Name: gvfs
 Version: 1.36.2
-Release: 1%{?dist}
+Release: 2%{?dist}.1
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
 URL: https://wiki.gnome.org/Projects/gvfs
 Source0: https://download.gnome.org/sources/gvfs/1.36/gvfs-%{version}.tar.xz
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1690470
+Patch0: admin-Prevent-access-if-any-authentication-agent-isn.patch
 
 BuildRequires: pkgconfig
 BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
@@ -213,6 +216,7 @@ the functionality of the installed gvfs package.
 
 %prep
 %setup -q
+%patch0 -p1 -b .admin-Prevent-access-if-any-authentication-agent-isn
 
 autoreconf -fi
 
@@ -405,6 +409,12 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Apr 01 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-2.1
+- CVE-2019-3827: Prevent access if any authentication agent isn't available (#1690470)
+
+* Fri Dec 14 2018 Ray Strode <rstrode@redhat.com> - 1.36.2-2
+- rebuild
+
 * Tue Jun 12 2018 Ondrej Holy <oholy@redhat.com> - 1.36.2-1
 - Update to 1.36.2
 - Remove mount-archive.desktop helper
