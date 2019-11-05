@@ -5,6 +5,7 @@
 %global gettext_version 0.19.4
 %global glib2_version 2.51.0
 %global goa_version 3.17.1
+%global gsettings_desktop_schemas_version 3.28.1-2
 %global gudev_version 147
 %global libarchive_version 3.0.22
 %global libcdio_paranoia_version 0.78.2
@@ -24,15 +25,28 @@
 
 Name: gvfs
 Version: 1.36.2
-Release: 2%{?dist}.1
+Release: 6%{?dist}
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
 URL: https://wiki.gnome.org/Projects/gvfs
 Source0: https://download.gnome.org/sources/gvfs/1.36/gvfs-%{version}.tar.xz
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1690470
+# https://bugzilla.redhat.com/show_bug.cgi?id=1673888
 Patch0: admin-Prevent-access-if-any-authentication-agent-isn.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1662193
+Patch1: udisks2-Handle-lockdown-option-to-disable-writing.patch
+Patch2: daemon-Handle-lockdown-option-to-disable-writing.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1729885
+Patch3: gvfsdaemon-Check-that-the-connecting-client-is-the-s.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1739117
+Patch4: daemon-Prevent-spawning-new-daemons-if-outgoing-oper.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1739116
+Patch5: smbbrowse-Force-NT1-protocol-version-for-workgroup-s.patch
 
 BuildRequires: pkgconfig
 BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
@@ -60,6 +74,7 @@ BuildRequires: libtool
 Requires: %{name}-client%{?_isa} = %{version}-%{release}
 Requires: glib2%{?_isa} >= %{glib2_version}
 Requires: udisks2 >= %{udisks2_version}
+Requires: gsettings-desktop-schemas >= %{gsettings_desktop_schemas_version}
 
 # for file triggers
 Requires(post): desktop-file-utils >= 0.22-6
@@ -215,8 +230,7 @@ The gvfs-tests package contains tests that can be used to verify
 the functionality of the installed gvfs package.
 
 %prep
-%setup -q
-%patch0 -p1 -b .admin-Prevent-access-if-any-authentication-agent-isn
+%autosetup -p1
 
 autoreconf -fi
 
@@ -409,8 +423,18 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
-* Mon Apr 01 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-2.1
-- CVE-2019-3827: Prevent access if any authentication agent isn't available (#1690470)
+* Fri Aug 09 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-6
+- Prevent spawning new daemons if outgoing operation exists (#1739117)
+- Force NT1 protocol version for workgroup support (#1739116)
+
+* Thu Aug 08 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-5
+- CVE-2019-12795 Check that the connecting client is the same user (#1729885)
+
+* Thu May 16 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-4
+- Handle lockdown option to disable writing (#1662193)
+
+* Mon Apr 01 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-3
+- CVE-2019-3827: Prevent access if any authentication agent isn't available (#1673888)
 
 * Fri Dec 14 2018 Ray Strode <rstrode@redhat.com> - 1.36.2-2
 - rebuild
