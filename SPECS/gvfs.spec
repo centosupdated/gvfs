@@ -25,7 +25,7 @@
 
 Name: gvfs
 Version: 1.36.2
-Release: 6%{?dist}
+Release: 8%{?dist}
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
@@ -48,6 +48,18 @@ Patch4: daemon-Prevent-spawning-new-daemons-if-outgoing-oper.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1739116
 Patch5: smbbrowse-Force-NT1-protocol-version-for-workgroup-s.patch
 
+# https://bugzilla.redhat.com/show_bug.cgi?id=1754506
+Patch6: admin-Add-query_info_on_read-write-functionality.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1752926
+Patch7: admin-Use-fsuid-to-ensure-correct-file-ownership.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1753972
+Patch8: admin-Ensure-correct-ownership-when-moving-to-file-u.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1759075
+Patch9: udisks2-Fix-crashes-caused-by-missing-source-tag.patch
+
 BuildRequires: pkgconfig
 BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
 BuildRequires: pkgconfig(dbus-glib-1)
@@ -61,7 +73,9 @@ BuildRequires: pkgconfig(avahi-glib) >= %{avahi_version}
 BuildRequires: pkgconfig(libsecret-1)
 BuildRequires: gettext-devel >= %{gettext_version}
 BuildRequires: pkgconfig(udisks2) >= %{udisks2_version}
+%if ! 0%{?rhel}
 BuildRequires: pkgconfig(libbluray)
+%endif
 BuildRequires: systemd-devel >= %{systemd_version}
 BuildRequires: pkgconfig(libxslt)
 BuildRequires: docbook-style-xsl
@@ -242,6 +256,7 @@ autoreconf -fi
         --enable-installed-tests \
 %if 0%{?rhel}
         --disable-nfs \
+        --disable-bluray \
 %endif
         %{nil}
 make %{?_smp_mflags} V=1
@@ -423,6 +438,15 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue Oct 8 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-8
+- Fix udisks2 volume monitor crashes when stopping drive (rhbz#1759075)
+
+* Thu Sep 19 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-7
+- Remove libbluray support (#1747972)
+- CVE-2019-12448: Add query_info_on_read/write functionality (rhbz#1754506)
+- CVE-2019-12447: Use fsuid to ensure correct file ownership (rhbz#1752926)
+- CVE-2019-12449: Ensure correct ownership when moving to file:// uri (rhbz#1753972)
+
 * Fri Aug 09 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-6
 - Prevent spawning new daemons if outgoing operation exists (#1739117)
 - Force NT1 protocol version for workgroup support (#1739116)
