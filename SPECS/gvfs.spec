@@ -25,7 +25,7 @@
 
 Name: gvfs
 Version: 1.36.2
-Release: 8%{?dist}
+Release: 9%{?dist}
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
@@ -59,6 +59,9 @@ Patch8: admin-Ensure-correct-ownership-when-moving-to-file-u.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1759075
 Patch9: udisks2-Fix-crashes-caused-by-missing-source-tag.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1569868
+Patch10: smb-Improve-enumeration-performance.patch
 
 BuildRequires: pkgconfig
 BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
@@ -438,6 +441,9 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Jun 17 2020 Ondrej Holy <oholy@redhat.com> - 1.36.2-9
+- Improve enumeration performance of smb backend (rhbz#1569868)
+
 * Tue Oct 8 2019 Ondrej Holy <oholy@redhat.com> - 1.36.2-8
 - Fix udisks2 volume monitor crashes when stopping drive (rhbz#1759075)
 
