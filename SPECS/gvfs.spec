@@ -25,7 +25,7 @@
 
 Name: gvfs
 Version: 1.36.2
-Release: 10%{?dist}
+Release: 11%{?dist}
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
@@ -62,6 +62,9 @@ Patch9: udisks2-Fix-crashes-caused-by-missing-source-tag.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1569868
 Patch10: smb-Improve-enumeration-performance.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1889411
+Patch11: goa-Add-support-for-certificate-prompts.patch
 
 BuildRequires: pkgconfig
 BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
@@ -441,6 +444,9 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue Nov 03 2020 Ondrej Holy <oholy@redhat.com> - 1.36.2-11
+- Add support for certificates prompts for GOA mounts (rhbz#1889411)
+
 * Wed Aug 05 2020 Ondrej Holy <oholy@redhat.com> - 1.36.2-10
 - Fix libusb(x) requirements (rhbz#1866332)
 
