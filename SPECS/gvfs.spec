@@ -22,12 +22,16 @@
 
 Name: gvfs
 Version: 1.48.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 Summary: Backends for the gio framework in GLib
 
 License: GPLv3 and LGPLv2+ and BSD and MPLv2.0
 URL: https://wiki.gnome.org/Projects/gvfs
 Source0: https://download.gnome.org/sources/gvfs/1.48/gvfs-%{version}.tar.xz
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2093861
+Patch0: smb-Ignore-EINVAL-for-kerberos-ccache-login.patch
+Patch1: smb-Rework-anonymous-handling-to-avoid-EINVAL.patch
 
 BuildRequires: meson
 BuildRequires: gcc
@@ -425,6 +429,9 @@ killall -USR1 gvfsd >&/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue Jun 14 2022 Ondrej Holy <oholy@redhat.com> - 1.48.1-4
+- Ignore EINVAL for kerberos/ccache login to fix SMB mounting (#2093861)
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.48.1-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
